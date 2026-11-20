@@ -1,0 +1,28 @@
+<resources>
+    <string name="app_name">Week1</string>
+    <string name="home_title">首页</string>
+    <string name="task_list">任务列表</string>
+    <string name="task_empty">还没有任务，赶紧去创建吧！</string>
+    <string name="add_task">新增任务</string>
+    <string name="edit_task">编辑任务</string>
+    <string name="edit">编辑</string>
+    <string name="back">返回</string>
+    <string name="task_name">任务名称</string>
+    <string name="task_description">任务描述</string>
+    <string name="save">保存</string>
+    <string name="cancel">取消</string>
+    <string name="name_required">请输入任务名称</string>
+    <string name="description_required">请输入任务描述</string>
+    <string name="task_detail">任务详情</string>
+    <string name="task_name_label">任务名称：</string>
+    <string name="task_description_label">任务描述：</string>
+    <string name="task_name_hint">请输入任务名称...</string>
+    <string name="task_description_hint">请输入任务描述...</string>
+    <string name="task_status_label">任务状态：</string>
+    <string name="status_not_started">未开始</string>
+    <string name="status_in_progress">进行中</string>
+    <string name="status_completed">已完成</string>
+    <string name="title_activity_task_list">TaskList</string>
+    <string name="title_activity_task_detail">TaskDetail</string>
+</resources>
+
