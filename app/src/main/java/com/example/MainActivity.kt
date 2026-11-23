@@ -7,8 +7,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import com.example.week1.databinding.ActivityMainBinding
-import com.example.week1.test.TaskList
-import com.example.week2.list.TaskListActivity
+import com.example.week1.test.TaskListActivity
 
 class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
@@ -23,9 +22,9 @@ class MainActivity : AppCompatActivity() {
             isAppearanceLightNavigationBars = true
         }
         binding.openTasks.setOnClickListener {
-//            var intent = Intent(this, TaskList::class.java)
-//            startActivity(intent)
-            startActivity(Intent(this, TaskListActivity::class.java))
+            var intent = Intent(this, TaskListActivity::class.java)
+            startActivity(intent)
+            //startActivity(Intent(this, TaskListActivity::class.java))
         }
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())

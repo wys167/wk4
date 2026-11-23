@@ -7,7 +7,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.activity.result.registerForActivityResult
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -23,14 +22,12 @@ import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.tooling.preview.Preview
 import com.example.week1.test.DataClass.Task
-import com.example.week1.test.DataClass.TaskDetailOperate
 import com.example.week1.test.DataClass.TaskListOperate
 import com.example.week1.test.ui.theme.Week1Theme
 import kotlin.let
 
-class TaskList : ComponentActivity() {
+class TaskListActivity : ComponentActivity() {
     val list = mutableStateListOf<Task>()
     var launch = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         if (it.resultCode == RESULT_OK) {
@@ -92,13 +89,13 @@ class TaskList : ComponentActivity() {
                         list = list,
                         taskListOperate = TaskListOperate(
                             add = {
-                                var intent = Intent(this, TaskDetail::class.java)
+                                var intent = Intent(this, TaskDetailActivity::class.java)
                                 intent.putExtra("Task-EditOrAdd", it)
                                 Log.d("tasklist", "新增数据" + it.toString())
                                 launch.launch(intent)
                             },
                             edit = {
-                                var intent = Intent(this, TaskDetail::class.java)
+                                var intent = Intent(this, TaskDetailActivity::class.java)
                                 intent.putExtra("Task-EditOrAdd", it)
                                 Log.d("tasklist", "编辑数据" + it.toString())
                                 launch.launch(intent)

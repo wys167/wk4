@@ -28,9 +28,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.example.week1.test.DataClass.Task
 import com.example.week1.test.DataClass.TaskDetailOperate
 import com.example.week1.test.ui.theme.Week1Theme
-import org.w3c.dom.Text
 
-class TaskDetail : ComponentActivity() {
+class TaskDetailActivity : ComponentActivity() {
     override fun onPause() {
         Log.d("taskdetail","onPause")
         super.onPause()
@@ -95,6 +94,8 @@ fun Greeting2(task: Task?,taskDetailOperate: TaskDetailOperate?, modifier: Modif
         Text("任务详情\n\n")
         Text("任务名称:\n")
         var name by rememberSaveable{ mutableStateOf(task?.name?:"") }
+        var nameErr = name.trim().isEmpty()
+        var r1: Int by rememberSaveable{ mutableIntStateOf(50) }
         OutlinedTextField(
             value = name,
             onValueChange = {
@@ -102,14 +103,24 @@ fun Greeting2(task: Task?,taskDetailOperate: TaskDetailOperate?, modifier: Modif
                     Toast.makeText(context, "任务名称首尾不能输入空格", Toast.LENGTH_SHORT).show()
                 } else if (it.length <= 50) {
                     name = it
+                    r1 = 50-it.length
                 }
             },
-            label = { Text("请输入任务名称...") }
+            label = { Text("请输入任务名称...") },
+            supportingText = {
+                if (nameErr){
+                    Text("任务名称不能为空")
+                }else{
+                    Text(r1.toString())
+                }
+            },
+            isError = nameErr
         )
         Text("任务描述:\n")
         var description by rememberSaveable{ mutableStateOf(task?.description?:"") }
+        var descriptionError = description.trim().isEmpty()
 
-        var r: Int by rememberSaveable{ mutableIntStateOf(200)   }
+        var r2: Int by rememberSaveable{ mutableIntStateOf(200)   }
         OutlinedTextField(
             value = description,
             onValueChange = {
@@ -117,12 +128,19 @@ fun Greeting2(task: Task?,taskDetailOperate: TaskDetailOperate?, modifier: Modif
                     Toast.makeText(context, "任务描述首尾不能输入空格", Toast.LENGTH_SHORT).show()
                 } else if (it.length <= 200) {
                     description = it
-                    r = 200 - it.length
+                    r2 = 200 - it.length
                 }
             },
-            label = { Text("请输入任务描述...") }
+            label = { Text("请输入任务描述...") },
+            supportingText = {
+                if(descriptionError){
+                    Text("任务描述不能为空")
+                }else{
+                    Text(r2.toString())
+                }
+            },
+            isError = descriptionError
         )
-        Text(r.toString())
         Text("任务状态:\n")
         var state by rememberSaveable { mutableStateOf(task?.status?:false) }
         Row{
@@ -140,7 +158,9 @@ fun Greeting2(task: Task?,taskDetailOperate: TaskDetailOperate?, modifier: Modif
             }) {
                 Text("取消")
             }
-            Button({
+            Button(
+                enabled = !nameErr&&!descriptionError,
+                onClick = {
                 taskDetailOperate?.save(Task(name.trim(), description.trim(), state, task?.i))
             }) {
                 Text("保存")

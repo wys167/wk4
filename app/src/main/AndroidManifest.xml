@@ -41,13 +41,13 @@
             android:theme="@style/Theme.Week1.Tasks"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".test.TaskList"
+            android:name=".test.TaskListActivity"
             android:exported="false"
             android:label="@string/title_activity_task_list"
             android:theme="@style/Theme.Week1"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".test.TaskDetail"
+            android:name=".test.TaskDetailActivity"
             android:exported="false"
             android:label="@string/title_activity_task_detail"
             android:theme="@style/Theme.Week1"
