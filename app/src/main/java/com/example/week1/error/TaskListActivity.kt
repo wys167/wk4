@@ -124,9 +124,6 @@ class TaskListActivity : AppCompatActivity() {
     private fun showEditor(task: Task?) {
         val intent = Intent(this, TaskDetailActivity::class.java)
         if (task != null) {
-            intent.putExtra(Bundle().apply {
-
-            })
             intent.putExtra(TaskDetailActivity.EXTRA_ID, task.id)
             intent.putExtra(TaskDetailActivity.EXTRA_DESCRIPTION, task.description)
             intent.putExtra(TaskDetailActivity.EXTRA_STATUS, task.status.value)

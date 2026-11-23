@@ -8,9 +8,11 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.result.registerForActivityResult
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.Scaffold
@@ -18,7 +20,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.snapshots.SnapshotStateList
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.week1.test.DataClass.Task
 import com.example.week1.test.DataClass.TaskDetailOperate
@@ -80,7 +84,6 @@ class TaskList : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        list.add(Task("demo1", "demo2", true, 0))
         enableEdgeToEdge()
         setContent {
             Week1Theme {
@@ -117,21 +120,32 @@ fun Greeting(
 ) {
     Column(modifier) {
         Text("      任务列表")
-        for (index in list.indices) {
-            Text("\n")
-            val i = list[index]
-            Column {
-                Row {
-                    Text(i.name)
-                    Text("    ")
-                    Text(if (i.status == true) "已完成" else "未开始")
-                }
-                Row {
-                    Text(i.description)
-                    Button({
-                        taskListOperate.edit(i)
-                    }) {
-                        Text("编辑")
+        if (list.isEmpty()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+                contentAlignment = Alignment.Center
+            ) {
+                Text("还没有任务，赶紧去创建吧！", color = Color.Gray)
+            }
+        } else {
+            for (index in list.indices) {
+                Text("\n")
+                val i = list[index]
+                Column {
+                    Row {
+                        Text(i.name)
+                        Text("    ")
+                        Text(if (i.status == true) "已完成" else "未开始")
+                    }
+                    Row {
+                        Text(i.description)
+                        Button({
+                            taskListOperate.edit(i)
+                        }) {
+                            Text("编辑")
+                        }
                     }
                 }
             }

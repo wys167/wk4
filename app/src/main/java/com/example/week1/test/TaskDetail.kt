@@ -3,6 +3,7 @@ package com.example.week1.test
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -22,6 +23,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.week1.test.DataClass.Task
 import com.example.week1.test.DataClass.TaskDetailOperate
@@ -88,6 +90,7 @@ class TaskDetail : ComponentActivity() {
 
 @Composable
 fun Greeting2(task: Task?,taskDetailOperate: TaskDetailOperate?, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
     Column(modifier) {
         Text("任务详情\n\n")
         Text("任务名称:\n")
@@ -95,8 +98,10 @@ fun Greeting2(task: Task?,taskDetailOperate: TaskDetailOperate?, modifier: Modif
         OutlinedTextField(
             value = name,
             onValueChange = {
-                if(it.length<=50){
-                    name =it
+                if (it.trim() != it) {
+                    Toast.makeText(context, "任务名称首尾不能输入空格", Toast.LENGTH_SHORT).show()
+                } else if (it.length <= 50) {
+                    name = it
                 }
             },
             label = { Text("请输入任务名称...") }
@@ -108,11 +113,12 @@ fun Greeting2(task: Task?,taskDetailOperate: TaskDetailOperate?, modifier: Modif
         OutlinedTextField(
             value = description,
             onValueChange = {
-                if(it.length<=200){
-                    description =it
+                if (it.trim() != it) {
+                    Toast.makeText(context, "任务描述首尾不能输入空格", Toast.LENGTH_SHORT).show()
+                } else if (it.length <= 200) {
+                    description = it
+                    r = 200 - it.length
                 }
-                r= 200-it.length
-
             },
             label = { Text("请输入任务描述...") }
         )
@@ -135,7 +141,7 @@ fun Greeting2(task: Task?,taskDetailOperate: TaskDetailOperate?, modifier: Modif
                 Text("取消")
             }
             Button({
-                taskDetailOperate?.save(Task(name,description, state,task?.i))
+                taskDetailOperate?.save(Task(name.trim(), description.trim(), state, task?.i))
             }) {
                 Text("保存")
             }
