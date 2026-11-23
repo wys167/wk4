@@ -28,7 +28,7 @@ class TaskListActivity : AppCompatActivity() {
                 model.saveTask(
                     data.getStringExtra(TaskDetailActivity.EXTRA_ID),
                     title,
-                    if (description.isNullOrEmpty()) "任务还没有描述，尽快去编辑吧！" else description,
+                    description.orEmpty(),
                     TaskStatus.fromValue(data.getStringExtra(TaskDetailActivity.EXTRA_STATUS)),
                 )
             }
@@ -110,7 +110,9 @@ class TaskListActivity : AppCompatActivity() {
         for ((index, task) in tasks.withIndex()) {
             val card = ViewTaskCardBinding.inflate(layoutInflater, binding.taskContainer, false)
             card.taskTitle.text = task.title
-            card.taskDescription.text = task.description
+            card.taskDescription.text = task.description.ifEmpty {
+                getString(R.string.task_description_empty)
+            }
             card.taskStatus.setText(task.status.label)
             card.editTask.contentDescription = getString(R.string.edit_task) + "：" + task.title
             card.editTask.setOnClickListener { showEditor(task) }

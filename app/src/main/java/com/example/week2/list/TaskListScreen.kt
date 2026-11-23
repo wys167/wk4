@@ -1,0 +1,189 @@
+package com.example.week2.list
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Observer
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.example.week1.R
+import com.example.week1.error.Task
+import com.example.week1.error.TaskListViewModel
+import com.example.week1.error.TaskStatus
+
+private val TaskCardColor = Color(0xFFF5F5F5)
+private val TaskStatusColor = Color(0xFF8088FF)
+private val EditButtonColor = Color(0xFFFF373B)
+
+@Composable
+internal fun TaskListRoute(
+    viewModel: TaskListViewModel,
+    onBack: () -> Unit,
+    onAdd: () -> Unit,
+    onEdit: (Task) -> Unit,
+) {
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val tasks by produceState(viewModel.tasks.value.orEmpty(), viewModel, lifecycleOwner) {
+        val observer = Observer<List<Task>> { value = it }
+        viewModel.tasks.observe(lifecycleOwner, observer)
+        awaitDispose { viewModel.tasks.removeObserver(observer) }
+    }
+    TaskListScreen(tasks, onBack, onAdd, onEdit)
+}
+
+@Composable
+private fun TaskListScreen(
+    tasks: List<Task>,
+    onBack: () -> Unit,
+    onAdd: () -> Unit,
+    onEdit: (Task) -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.surface)
+            .windowInsetsPadding(WindowInsets.safeDrawing),
+    ) {
+        TaskToolbar(R.string.task_list, onBack)
+        if (tasks.isEmpty()) {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(start = 24.dp, end = 24.dp, top = 92.dp, bottom = 16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(26.dp),
+            ) {
+                Image(painterResource(R.drawable.ic_empty_tasks), contentDescription = null)
+                Text(
+                    text = stringResource(R.string.task_empty),
+                    fontSize = 14.sp,
+                    lineHeight = 20.sp,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(26.dp),
+            ) {
+                items(tasks, key = { it.id }) { task ->
+                    TaskCard(task, onEdit = { onEdit(task) })
+                }
+            }
+        }
+        Button(
+            onClick = onAdd,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 29.dp, end = 29.dp, top = 12.dp, bottom = 16.dp)
+                .heightIn(min = 54.dp),
+            shape = RoundedCornerShape(14.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.add_task),
+                fontSize = 18.sp,
+                lineHeight = 24.sp,
+                fontWeight = FontWeight.Bold,
+            )
+        }
+    }
+}
+
+@Composable
+private fun TaskCard(task: Task, onEdit: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 128.dp)
+            .background(TaskCardColor, RoundedCornerShape(18.dp))
+            .padding(16.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(start = 10.dp, top = 2.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(
+                text = task.title,
+                modifier = Modifier.weight(1f),
+                fontSize = 18.sp,
+                lineHeight = 24.sp,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = stringResource(task.status.label),
+                color = TaskStatusColor,
+                fontSize = 18.sp,
+                lineHeight = 24.sp,
+            )
+        }
+        Text(
+            text = task.description.ifEmpty { stringResource(R.string.task_description_empty) },
+            modifier = Modifier.padding(start = 10.dp, top = 6.dp),
+            fontSize = 18.sp,
+            lineHeight = 24.sp,
+        )
+        val editDescription = stringResource(R.string.edit_task_with_title, task.title)
+        Button(
+            onClick = onEdit,
+            modifier = Modifier.align(Alignment.End).padding(top = 8.dp).semantics {
+                contentDescription = editDescription
+            },
+            shape = RoundedCornerShape(6.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = EditButtonColor),
+            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp),
+        ) {
+            Text(stringResource(R.string.edit), fontSize = 14.sp, lineHeight = 20.sp)
+        }
+    }
+}
+
+@Preview(showBackground = true, locale = "zh")
+@Composable
+private fun TaskListPreview() {
+    TaskTheme {
+        TaskListScreen(
+            tasks = listOf(Task("preview", "复习 Kotlin", "", 0L, TaskStatus.IN_PROGRESS)),
+            onBack = {},
+            onAdd = {},
+            onEdit = {},
+        )
+    }
+}
