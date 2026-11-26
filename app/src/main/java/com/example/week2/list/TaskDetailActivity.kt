@@ -6,8 +6,6 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.core.view.WindowCompat
-import com.example.week1.error.Task
-import com.example.week1.error.TaskStatus
 
 class TaskDetailActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

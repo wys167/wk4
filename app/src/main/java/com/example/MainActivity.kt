@@ -22,9 +22,9 @@ class MainActivity : AppCompatActivity() {
             isAppearanceLightNavigationBars = true
         }
         binding.openTasks.setOnClickListener {
-            var intent = Intent(this, TaskListActivity::class.java)
-            startActivity(intent)
-            //startActivity(Intent(this, TaskListActivity::class.java))
+//            var intent = Intent(this, TaskListActivity::class.java)
+//            startActivity(intent)
+            startActivity(Intent(this, com.example.week2.list.TaskListActivity::class.java))
         }
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())

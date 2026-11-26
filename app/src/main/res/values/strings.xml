@@ -26,5 +26,10 @@
     <string name="title_activity_task_list">TaskList</string>
     <string name="title_activity_task_detail">TaskDetail</string>
     <string name="edit_task_with_title">编辑任务：%1$s</string>
+    <string name="task_is_completed">是否完成</string>
+    <string name="task_demo_without_key">列表演示 · 无 key</string>
+    <string name="task_demo_instruction">删除第一条，观察任务状态</string>
+    <string name="task_demo_remove_first">删除第一条</string>
+    <string name="task_demo_restore_first">恢复第一条</string>
 </resources>
 

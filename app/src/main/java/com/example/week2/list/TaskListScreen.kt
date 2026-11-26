@@ -22,9 +22,15 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -41,9 +47,6 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Observer
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.week1.R
-import com.example.week1.error.Task
-import com.example.week1.error.TaskListViewModel
-import com.example.week1.error.TaskStatus
 
 private val TaskCardColor = Color(0xFFF5F5F5)
 private val TaskStatusColor = Color(0xFF8088FF)
@@ -72,6 +75,9 @@ private fun TaskListScreen(
     onAdd: () -> Unit,
     onEdit: (Task) -> Unit,
 ) {
+    var firstTaskRemoved by remember { mutableStateOf(false) }
+    var demoAttempt by remember { mutableIntStateOf(0) }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -98,13 +104,30 @@ private fun TaskListScreen(
                 )
             }
         } else {
-            LazyColumn(
-                modifier = Modifier.weight(1f).fillMaxWidth(),
-                contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(26.dp),
-            ) {
-                items(tasks, key = { it.id }) { task ->
-                    TaskCard(task, onEdit = { onEdit(task) })
+            TaskListDemoControls(
+                firstTaskRemoved = firstTaskRemoved,
+                canRemoveFirstTask = tasks.size >= 3,
+                onRemoveOrRestore = {
+                    if (firstTaskRemoved) {
+                        firstTaskRemoved = false
+                        demoAttempt++
+                    } else {
+                        firstTaskRemoved = true
+                    }
+                },
+            )
+            val visibleTasks = if (firstTaskRemoved) tasks.drop(1) else tasks
+            key(demoAttempt) {
+                LazyColumn(
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(26.dp),
+                ) {
+                    items(visibleTasks) { task ->
+                        // Intentionally retain row state by position during demo deletion.
+                        val displayedStatus = remember(tasks) { task.status }
+                        TaskCard(task, displayedStatus, onEdit = { onEdit(task) })
+                    }
                 }
             }
         }
@@ -127,7 +150,42 @@ private fun TaskListScreen(
 }
 
 @Composable
-private fun TaskCard(task: Task, onEdit: () -> Unit) {
+private fun TaskListDemoControls(
+    firstTaskRemoved: Boolean,
+    canRemoveFirstTask: Boolean,
+    onRemoveOrRestore: () -> Unit,
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
+    ) {
+//        Text(
+//            stringResource(R.string.task_demo_without_key),
+//            fontSize = 16.sp,
+//            lineHeight = 22.sp,
+//        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                stringResource(R.string.task_demo_instruction),
+                modifier = Modifier.weight(1f),
+                fontSize = 14.sp,
+                lineHeight = 20.sp,
+            )
+            TextButton(
+                onClick = onRemoveOrRestore,
+                enabled = canRemoveFirstTask || firstTaskRemoved,
+            ) {
+                Text(
+                    stringResource(if (firstTaskRemoved) R.string.task_demo_restore_first else R.string.task_demo_remove_first),
+                    fontSize = 14.sp,
+                    lineHeight = 20.sp,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun TaskCard(task: Task, displayedStatus: TaskStatus, onEdit: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -148,7 +206,7 @@ private fun TaskCard(task: Task, onEdit: () -> Unit) {
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = stringResource(task.status.label),
+                text = stringResource(displayedStatus.label),
                 color = TaskStatusColor,
                 fontSize = 18.sp,
                 lineHeight = 24.sp,
@@ -180,7 +238,7 @@ private fun TaskCard(task: Task, onEdit: () -> Unit) {
 private fun TaskListPreview() {
     TaskTheme {
         TaskListScreen(
-            tasks = listOf(Task("preview", "复习 Kotlin", "", 0L, TaskStatus.IN_PROGRESS)),
+            tasks = listOf(Task("preview", "复习 Kotlin", "", 0L, TaskStatus.NOT_STARTED)),
             onBack = {},
             onAdd = {},
             onEdit = {},

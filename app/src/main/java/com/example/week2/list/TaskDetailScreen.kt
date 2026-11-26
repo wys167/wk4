@@ -1,8 +1,6 @@
 package com.example.week2.list
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,10 +14,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -41,7 +39,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -52,11 +49,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.week1.R
-import com.example.week1.error.TaskStatus
 
 private val TaskInputColor = Color(0xFFD9D9D9)
 private val TaskCancelColor = Color(0xFFD6D4D4)
-private val UncheckedBorderColor = Color(0xFFC5C5C5)
+private val CompletedSwitchColor = Color(0xFFF15D3B)
 
 @Composable
 internal fun TaskDetailRoute(
@@ -68,14 +64,14 @@ internal fun TaskDetailRoute(
 ) {
     var title by rememberSaveable { mutableStateOf(initialTitle) }
     var description by rememberSaveable { mutableStateOf(initialDescription) }
-    var status by rememberSaveable { mutableStateOf(initialStatus) }
+    var isCompleted by rememberSaveable { mutableStateOf(initialStatus == TaskStatus.COMPLETED) }
     var titleHasError by rememberSaveable { mutableStateOf(value = false) }
     val titleFocus = remember { FocusRequester() }
 
     TaskDetailScreen(
         title = title,
         description = description,
-        status = status,
+        isCompleted = isCompleted,
         titleHasError = titleHasError,
         titleFocus = titleFocus,
         onTitleChange = {
@@ -83,7 +79,7 @@ internal fun TaskDetailRoute(
             titleHasError = false
         },
         onDescriptionChange = { description = it },
-        onStatusChange = { status = it },
+        onCompletedChange = { isCompleted = it },
         onClose = onClose,
         onSave = {
             val trimmedTitle = title.trim()
@@ -91,6 +87,7 @@ internal fun TaskDetailRoute(
                 titleHasError = true
                 titleFocus.requestFocus()
             } else {
+                val status = if (isCompleted) TaskStatus.COMPLETED else TaskStatus.NOT_STARTED
                 onSave(trimmedTitle, description.trim(), status)
             }
         },
@@ -101,12 +98,12 @@ internal fun TaskDetailRoute(
 private fun TaskDetailScreen(
     title: String,
     description: String,
-    status: TaskStatus,
+    isCompleted: Boolean,
     titleHasError: Boolean,
     titleFocus: FocusRequester,
     onTitleChange: (String) -> Unit,
     onDescriptionChange: (String) -> Unit,
-    onStatusChange: (TaskStatus) -> Unit,
+    onCompletedChange: (Boolean) -> Unit,
     onClose: () -> Unit,
     onSave: () -> Unit,
 ) {
@@ -147,16 +144,11 @@ private fun TaskDetailScreen(
                 fontSize = 18.sp,
                 lineHeight = 24.sp,
             )
-            Row(modifier = Modifier.fillMaxWidth().padding(top = 16.dp).selectableGroup()) {
-                TaskStatus.entries.forEach { option ->
-                    StatusOption(
-                        status = option,
-                        selected = option == status,
-                        onClick = { onStatusChange(option) },
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-            }
+            TaskCompletionSwitch(
+                isCompleted = isCompleted,
+                onCompletedChange = onCompletedChange,
+                modifier = Modifier.padding(top = 12.dp),
+            )
         }
         Row(
             modifier = Modifier
@@ -241,30 +233,34 @@ private fun TaskTextInput(
 }
 
 @Composable
-private fun StatusOption(
-    status: TaskStatus,
-    selected: Boolean,
-    onClick: () -> Unit,
+private fun TaskCompletionSwitch(
+    isCompleted: Boolean,
+    onCompletedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Row(
         modifier = modifier
             .heightIn(min = 48.dp)
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
-            .padding(start = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+            .toggleable(value = isCompleted, role = Role.Switch, onValueChange = onCompletedChange)
+            .padding(horizontal = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(22.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (selected) {
-            Image(painterResource(R.drawable.ic_status_checked), contentDescription = null)
-        } else {
+        Box(
+            modifier = Modifier
+                .width(34.dp)
+                .height(18.dp)
+                .background(if (isCompleted) CompletedSwitchColor else TaskCancelColor, CircleShape)
+                .padding(horizontal = 1.dp),
+            contentAlignment = if (isCompleted) Alignment.CenterEnd else Alignment.CenterStart,
+        ) {
             Box(
                 modifier = Modifier
-                    .size(22.dp)
-                    .border(1.dp, UncheckedBorderColor, CircleShape),
+                    .size(16.dp)
+                    .background(Color.White, CircleShape),
             )
         }
-        Text(stringResource(status.label), fontSize = 16.sp, lineHeight = 22.sp)
+        Text(stringResource(R.string.task_is_completed), fontSize = 18.sp, lineHeight = 24.sp)
     }
 }
 
@@ -275,12 +271,12 @@ private fun TaskDetailPreview() {
         TaskDetailScreen(
             title = "复习 Kotlin",
             description = "",
-            status = TaskStatus.IN_PROGRESS,
+            isCompleted = true,
             titleHasError = false,
             titleFocus = remember { FocusRequester() },
             onTitleChange = {},
             onDescriptionChange = {},
-            onStatusChange = {},
+            onCompletedChange = {},
             onClose = {},
             onSave = {},
         )
