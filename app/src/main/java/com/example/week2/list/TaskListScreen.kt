@@ -123,7 +123,8 @@ private fun TaskListScreen(
                     contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(26.dp),
                 ) {
-                    items(visibleTasks) { task ->
+                    items(visibleTasks,
+                        key = {it.id}) { task ->
                         // Intentionally retain row state by position during demo deletion.
                         val displayedStatus = remember(tasks) { task.status }
                         TaskCard(task, displayedStatus, onEdit = { onEdit(task) })

@@ -108,6 +108,10 @@ fun ListPage(vm: ListFragmentViewModel, toEdit:(id: Int)-> Unit, modifier: Modif
                         }
                     }
                 )
+                Checkbox(
+                    checked = select == it,
+                    onCheckedChange = {}
+                )
             }
         }
         LazyColumn {
