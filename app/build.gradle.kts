@@ -39,6 +39,7 @@ android {
 }
 
 dependencies {
+    implementation("androidx.fragment:fragment-ktx:1.9.1")
     implementation(platform(libs.compose.bom))
     implementation(libs.activity.compose)
     implementation(libs.activity.ktx)

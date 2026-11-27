@@ -52,6 +52,14 @@
             android:label="@string/title_activity_task_detail"
             android:theme="@style/Theme.Week1"
             android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name="com.example.week2.test.Fmac"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name="com.example.week2.test.FmActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>

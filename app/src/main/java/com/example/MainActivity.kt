@@ -7,7 +7,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import com.example.week1.databinding.ActivityMainBinding
-import com.example.week1.test.TaskListActivity
+import com.example.week2.test.FmActivity
 
 class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
@@ -24,7 +24,7 @@ class MainActivity : AppCompatActivity() {
         binding.openTasks.setOnClickListener {
 //            var intent = Intent(this, TaskListActivity::class.java)
 //            startActivity(intent)
-            startActivity(Intent(this, com.example.week2.list.TaskListActivity::class.java))
+            startActivity(Intent(this, FmActivity::class.java))
         }
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
