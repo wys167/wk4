@@ -25,7 +25,7 @@ class MainActivity : AppCompatActivity() {
         binding.openTasks.setOnClickListener {
 //            var intent = Intent(this, TaskListActivity::class.java)
 //            startActivity(intent)
-            startActivity(Intent(this, TaskListActivity::class.java))
+            startActivity(Intent(this, FmActivity::class.java))
         }
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())

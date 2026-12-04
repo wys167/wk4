@@ -28,13 +28,13 @@ import androidx.fragment.app.activityViewModels
 
 class DetailFragment : Fragment() {
 
-    private var Id : Int? = null
+    private var tid : Long? = null
     val vm: ListFragmentViewModel by activityViewModels ()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         arguments?.let {
-            Id = it.getInt("id")
+            tid = it.getLong("id")
         }
 
     }
@@ -49,13 +49,13 @@ class DetailFragment : Fragment() {
                     modifier = Modifier.fillMaxSize()
                 ) { innerPadding ->
                     DetailPage(
-                        id = Id ?: vm.nextId(),
+                        id = tid ?: 0L,
                         vm = vm,
                         tip = {
                             Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
                         },
                         save = {
-                            vm.updateAndOr(it)
+                            vm.save(it)
                             parentFragmentManager.popBackStack()
                         },
                         back = {
@@ -69,31 +69,31 @@ class DetailFragment : Fragment() {
     }
 
     companion object {
-        fun Edit(Tid: Int) =
+        fun edit(tid: Long) =
             DetailFragment().apply {
                 arguments = Bundle().apply {
-                    putInt("id",Tid)
+                    putLong("id",tid)
                 }
             }
     }
 }
 @Composable
 fun DetailPage(
-    id:Int,
+    id: Long,
     vm: ListFragmentViewModel,
     tip:(msg: String)-> Unit,
     save:(task:Task)-> Unit,
     back:()-> Unit,
     modifier: Modifier){
-    var task = vm.getById(id)
+    val task = vm.getById(id)
     Column(modifier) {
         Text("任务名称: ")
-        var Title by rememberSaveable{ mutableStateOf(task?.Title?:"") }
+        var Title by rememberSaveable{ mutableStateOf(task?.title?:"") }
         val titleError = if (Title.isBlank()) "任务名称不能为空" else null
         OutlinedTextField(
             value = Title,
             onValueChange = {
-                var t = when{
+                val t = when{
                     it.startsWith(" ") -> "首位不能为空"
                     it.endsWith(" ") -> "末尾不能为空"
                     it.length>50 -> "不可超过50"
@@ -110,11 +110,11 @@ fun DetailPage(
                     Text(titleError, color = Color.Red)
             }
         )
-        var Description by rememberSaveable{ mutableStateOf(task?.Description?:"") }
+        var Description by rememberSaveable{ mutableStateOf(task?.description?:"") }
         OutlinedTextField(
             value = Description,
             onValueChange = {
-                var t = when{
+                val t = when{
                     it.startsWith(" ") -> "首位不能为空"
                     it.endsWith(" ") -> "末尾不能为空"
                     it.length>200 -> "不可超过200"
@@ -126,7 +126,16 @@ fun DetailPage(
                 t?.let { tip(it) }
             }
         )
-        var Status by rememberSaveable{ mutableStateOf(task?.Status?:false) }
+        var priority by rememberSaveable{ mutableStateOf(task?.priority?.toString()?:"") }
+        OutlinedTextField(
+            value = priority,
+            onValueChange = {
+                if(it.all { it.isDigit() }){
+                    priority=it
+                }
+            }
+        )
+        var Status by rememberSaveable{ mutableStateOf(task?.status?:false) }
         Text("任务状态:")
         Row{
             Switch(
@@ -141,10 +150,11 @@ fun DetailPage(
             Button(
                 onClick = {
                     save(Task(
-                        Title = Title,
-                        Description = Description,
-                        Status = Status,
-                        Id = id
+                        title = Title,
+                        description = Description,
+                        status = Status,
+                        tid = id,
+                        priority = if(priority.isEmpty()) 0L else priority.toLong()
                     ))
                 },
                 enabled = Title.isNotBlank()

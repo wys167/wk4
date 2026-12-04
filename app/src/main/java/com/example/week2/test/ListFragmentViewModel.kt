@@ -1,43 +1,66 @@
 package com.example.week2.test
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.storage.DS
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
-data class Task(
-    var Title: String,
-    var Description:String,
-    var Status: Boolean,
-    var Id: Int,
-)
-class ListFragmentViewModel : ViewModel() {
-    private var _listFm = MutableStateFlow<List<Task>>(emptyList())
-    var listFm = _listFm.asStateFlow()
-    private var _select =MutableStateFlow(3)
-    var select = _select.asStateFlow()
 
-    fun updateAndOr(task: Task){
-        _listFm.update { i->
-            if(i.any{it.Id == task.Id}){
-                i.map {
-                    if(it.Id == task.Id)
-                        task
-                    else
-                        it
+class ListFragmentViewModel(app: Application) : AndroidViewModel(app) {
+    var repo : TaskRepository = TaskRepository(AppDatabase.get(app).taskDao())
+
+    var lsFm : StateFlow<List<Task>> = repo.query().stateIn(
+        viewModelScope,
+        SharingStarted.WhileSubscribed(5000),
+        emptyList()
+    )
+
+    private val _select = MutableStateFlow("3")
+    val select: StateFlow<String> = _select.asStateFlow()
+
+    fun setSelect(s: String){
+        _select.value = s
+        viewModelScope.launch {
+            DS.setString("x",s)
+        }
+    }
+
+    fun ini(){
+        viewModelScope.launch {
+            _select.value = DS.getString("x") ?: "3"
+            if(repo.getSum()<1){
+                for(i in 1..30){
+                    repo.insert(Task(
+                        title = "任务$i",
+                        description = "描述$i",
+                        status = false,
+                        tid = 0L,
+                        priority = 0L
+                    ))
                 }
-            }else{
-                i+task
             }
         }
     }
-    fun setFilter(s : Int){
-        _select.value = s
+
+    fun delete(task: Task){
+        viewModelScope.launch {
+            repo.delete(task)
+        }
     }
-    fun nextId(): Int {
-        return (_listFm.value.maxOfOrNull { it.Id } ?: 0) + 1
+    fun save(task: Task){
+        viewModelScope.launch {
+            repo.insert(task)
+        }
     }
-    fun getById(id: Int): Task?{
-        return _listFm.value.find { it.Id==id }
+
+
+    fun getById(id: Long): Task?{
+        return lsFm.value.find { it.tid==id }
     }
 }

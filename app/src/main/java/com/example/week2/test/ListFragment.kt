@@ -5,6 +5,8 @@ import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -14,35 +16,31 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.storage.DS
 
 class ListFragment : Fragment() {
     val vm: ListFragmentViewModel by activityViewModels ()
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (vm.nextId() == 1) {
-            for(i in 1..30){
-                vm.updateAndOr(Task(
-                    Title = "任务$i",
-                    Description = "任务$i",
-                    Status = false,
-                    Id = i
-                ))
-            }
-        }
+        vm.ini()
     }
 
     override fun onCreateView(
@@ -56,8 +54,8 @@ class ListFragment : Fragment() {
                     Button(
                         modifier = Modifier.fillMaxWidth(),
                         onClick = {
-                        toAdd()
-                    }){Text("新增")}
+                            toAdd()
+                        }){Text("新增")}
                 }
             ) { innerPadding ->
                 ListPage(
@@ -65,14 +63,17 @@ class ListFragment : Fragment() {
                     toEdit = {
                         toEdit(it)
                     },
+                    toDelete = {
+                        toDelete(it)
+                    },
                     modifier = Modifier.padding(innerPadding)
                 )
             }
         }
     }
-    fun toEdit(Tid: Int){
+    fun toEdit(tid: Long){
         parentFragmentManager.beginTransaction()
-            .add(android.R.id.content, DetailFragment.Edit(Tid))
+            .add(android.R.id.content, DetailFragment.edit(tid))
             .hide(parentFragmentManager.findFragmentByTag("ListFragment")?:return)
             .addToBackStack("list")
             .commit()
@@ -84,61 +85,89 @@ class ListFragment : Fragment() {
             .addToBackStack("list")
             .commit()
     }
+    fun toDelete(task: Task?){
+        if(task!=null) {
+            vm.delete(task)
+            Toast.makeText(context, "删除成功", Toast.LENGTH_SHORT).show()
+        }
+        else{
+            Toast.makeText(context, "删除失败", Toast.LENGTH_SHORT).show()
+        }
+    }
 }
 @Composable
-fun ListPage(vm: ListFragmentViewModel, toEdit:(id: Int)-> Unit, modifier: Modifier){
-    val list by vm.listFm.collectAsStateWithLifecycle()
+fun ListPage(vm: ListFragmentViewModel, toEdit:(id: Long)-> Unit, toDelete:(task:Task?)-> Unit, modifier: Modifier){
+    val list by vm.lsFm.collectAsStateWithLifecycle()
     val select by vm.select.collectAsStateWithLifecycle()
     val shownList = when(select){
-        1 -> list.filter { !it.Status }
-        2 -> list.filter { it.Status }
+        "1" -> list.filter { !it.status }
+        "2" -> list.filter { it.status }
         else -> list
     }
+    var isDelete by remember { mutableStateOf(false) }
+    var did: Long by remember { mutableLongStateOf(0) }
     Column(modifier) {
         Row{
-            listOf(3,2,1).forEach {
+            listOf("3","2","1").forEach {
                 FilterChip(
                     selected = select == it,
-                    onClick = { vm.setFilter(it) },
+                    onClick = { vm.setSelect(it) },
                     label = {
                         when(it){
-                            1->Text("未完成")
-                            2->Text("已完成")
-                            3->Text("全部")
+                            "1"->Text("未完成")
+                            "2"->Text("已完成")
+                            else->Text("全部")
                         }
                     }
-                )
-                Checkbox(
-                    checked = select == it,
-                    onCheckedChange = {}
                 )
             }
         }
         LazyColumn {
             items(
                 items = shownList,
-                key = { it.Id }
+                key = { it.tid }
             ) { task ->
                 Spacer(Modifier.size(5.dp))
-                OutlinedCard {
+                OutlinedCard (modifier = Modifier.clickable{
+                    toEdit(task.tid)
+                }){
                     Row {
                         Column {
-                            Text(task.Title, color = Color.Blue)
-                            Text(task.Description)
+                            Text(task.title, color = Color.Blue)
+                            Text(task.description)
                         }
                         Spacer(Modifier.weight(1f))
                         Column {
-                            if (task.Status)
+                            if (task.status)
                                 Text("已完成", color = Color.Green)
                             else
                                 Text("未完成", color = Color.Red)
                             Button({
-                                toEdit(task.Id)
-                            }) { Text("编辑") }
+                                did = task.tid
+                                isDelete = true
+                            }) { Text("删除", color = Color.Red) }
                         }
                     }
                 }
             }
         }
+    }
+    if (isDelete) {
+        AlertDialog(
+            onDismissRequest = { isDelete = false },
+            title = { Text("确认删除") },
+            confirmButton = {
+                Button(onClick = {
+                    val t: Task? = vm.getById(did)
+                    toDelete(t)
+                    isDelete = false
+                }) { Text("确认") }
+            },
+            dismissButton = {
+                Button({
+                    isDelete = false
+                }) { Text("取消") }
+            }
+        )
     }
 }
