@@ -1,13 +1,34 @@
 package com.example.week2.list
 
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.room.withTransaction
 import java.util.UUID
+import kotlinx.coroutines.launch
 
-internal class TaskListViewModel : ViewModel() {
-    private val taskList = MutableLiveData(createSampleTasks())
+internal class TaskListViewModel(application: Application) : AndroidViewModel(application) {
+    private val database = TaskDatabase.getInstance(application)
+    private val taskDao = database.taskDao()
+    private val taskList = MutableLiveData<List<Task>>()
     val tasks: LiveData<List<Task>> = taskList
+
+    private val initialization = viewModelScope.launch {
+        database.withTransaction {
+            if (!taskDao.hasTasks()) {
+                taskDao.insertAll(createSampleTasks())
+            }
+        }
+    }
+
+    init {
+        viewModelScope.launch {
+            initialization.join()
+            taskDao.observeTasks().collect { taskList.value = it }
+        }
+    }
 
     fun saveTask(id: String?, title: String?, description: String?, statusValue: String?) {
         val name = title.orEmpty().trim()
@@ -15,23 +36,22 @@ internal class TaskListViewModel : ViewModel() {
 
         val detail = description.orEmpty().trim()
         val status = TaskStatus.fromValue(statusValue)
-        val items = taskList.value.orEmpty().toMutableList()
-        if (id == null) {
-            items.add(
-                Task(
-                    id = UUID.randomUUID().toString(),
-                    title = name,
-                    description = detail,
-                    createdAt = System.currentTimeMillis(),
-                    status = status,
-                ),
-            )
-        } else {
-            val index = items.indexOfFirst { it.id == id }
-            if (index < 0) return
-            items[index] = items[index].copy(title = name, description = detail, status = status)
+        viewModelScope.launch {
+            initialization.join()
+            if (id == null) {
+                taskDao.insert(
+                    Task(
+                        id = UUID.randomUUID().toString(),
+                        title = name,
+                        description = detail,
+                        createdAt = System.currentTimeMillis(),
+                        status = status,
+                    ),
+                )
+            } else {
+                taskDao.update(id, name, detail, status)
+            }
         }
-        taskList.value = items
     }
 
     private fun createSampleTasks(): List<Task> {
