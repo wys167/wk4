@@ -34,7 +34,6 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.storage.DS
 
 class ListFragment : Fragment() {
     val vm: ListFragmentViewModel by activityViewModels ()
@@ -102,13 +101,14 @@ fun ListPage(vm: ListFragmentViewModel, toEdit:(id: Long)-> Unit, toDelete:(task
     val shownList = when(select){
         "1" -> list.filter { !it.status }
         "2" -> list.filter { it.status }
+        "4" -> list.filter { it.priority >= 3 }.sortedByDescending { it.priority }
         else -> list
     }
     var isDelete by remember { mutableStateOf(false) }
     var did: Long by remember { mutableLongStateOf(0) }
     Column(modifier) {
         Row{
-            listOf("3","2","1").forEach {
+            listOf("3","2","1","4").forEach {
                 FilterChip(
                     selected = select == it,
                     onClick = { vm.setSelect(it) },
@@ -116,6 +116,7 @@ fun ListPage(vm: ListFragmentViewModel, toEdit:(id: Long)-> Unit, toDelete:(task
                         when(it){
                             "1"->Text("未完成")
                             "2"->Text("已完成")
+                            "4"->Text("排序")
                             else->Text("全部")
                         }
                     }
