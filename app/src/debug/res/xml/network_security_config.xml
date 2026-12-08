@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- 只有 debug 包允许明文 HTTP，用来连接电脑上的演示后端。 -->
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>
