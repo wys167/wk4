@@ -32,5 +32,6 @@
     <string name="task_demo_remove_first">删除第一条</string>
     <string name="task_demo_restore_first">恢复第一条</string>
     <string name="hello_blank_fragment">Hello</string>
+    <string name="title_activity_template_search">TemplateSearchActivity</string>
 </resources>
 

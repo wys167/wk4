@@ -3,7 +3,9 @@ package com.example.week2.test
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import kotlinx.serialization.Serializable
 
+@Serializable
 @Entity(tableName = "task")
 data class Task(
     @ColumnInfo(name = "tid")

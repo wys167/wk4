@@ -1,11 +1,14 @@
 package com.example.week2.test
 
+import android.app.Activity
+import android.content.Intent
 import android.os.Bundle
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -41,6 +44,20 @@ class ListFragment : Fragment() {
         super.onCreate(savedInstanceState)
         vm.ini()
     }
+    private var launch = registerForActivityResult(ActivityResultContracts.StartActivityForResult()){result ->
+        val data = result.data
+        if(result.resultCode == Activity.RESULT_OK && data!=null){
+            val title = data.getStringExtra("title")?:"空"
+            vm.save(Task(
+                tid = 0,
+                title = title,
+                description = data.getStringExtra("description")?:"空",
+                status = false,
+                priority = 0
+            ))
+            Toast.makeText(context, "导入成功：$title", Toast.LENGTH_SHORT).show()
+        }
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -50,11 +67,20 @@ class ListFragment : Fragment() {
             Scaffold(
                 modifier = Modifier.fillMaxSize(),
                 bottomBar = {
-                    Button(
-                        modifier = Modifier.fillMaxWidth(),
-                        onClick = {
-                            toAdd()
-                        }){Text("新增")}
+                    Row {
+                        Button(
+                            modifier = Modifier.weight(1f),
+                            onClick = {
+                                toAdd()
+                            }) { Text("新增") }
+                        Button(
+                            modifier = Modifier.weight(1f),
+                            onClick = {
+                            val intent =
+                                Intent(requireContext(), TemplateSearchActivity::class.java)
+                            launch.launch(intent)
+                        }) { Text("模版") }
+                    }
                 }
             ) { innerPadding ->
                 ListPage(

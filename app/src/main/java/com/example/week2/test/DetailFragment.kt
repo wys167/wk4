@@ -25,20 +25,33 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ComposeView
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.ViewModel
 
 class DetailFragment : Fragment() {
 
     private var tid : Long? = null
-    val vm: ListFragmentViewModel by activityViewModels ()
+    val vmList: ListFragmentViewModel by activityViewModels ()
+    internal val vmSearch: TemplateSearchViewModel by activityViewModels ()
+
+    var task: Task? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         arguments?.let {
             tid = it.getLong("id")
         }
-
     }
 
+    private fun save(task: Task) {
+        when (requireArguments().getString("vmName")) {
+            "search" -> {
+                vmSearch.save(task)
+            }
+            else -> {
+                vmList.save(task)
+            }
+        }
+    }
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -49,13 +62,18 @@ class DetailFragment : Fragment() {
                     modifier = Modifier.fillMaxSize()
                 ) { innerPadding ->
                     DetailPage(
-                        id = tid ?: 0L,
-                        vm = vm,
+                        task = when (requireArguments().getString("vmName")) {
+                            "search" ->
+                                vmSearch.save(tid)
+
+                            else ->
+                                vmList.getById(tid)
+                        },
                         tip = {
                             Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
                         },
                         save = {
-                            vm.save(it)
+                            save(it)
                             parentFragmentManager.popBackStack()
                         },
                         back = {
@@ -69,23 +87,27 @@ class DetailFragment : Fragment() {
     }
 
     companion object {
-        fun edit(tid: Long) =
+        fun edit(tid: Long,vmName: String) =
             DetailFragment().apply {
                 arguments = Bundle().apply {
-                    putLong("id",tid)
+                    putLong("id", tid)
+                    putString("vmName",vmName)
                 }
             }
+//        fun edit(tid: Long): DetailFragment{
+//            val d = DetailFragment()
+//            d.arguments = Bundle().apply { putLong("id", tid)}
+//            return d
+//        }
     }
 }
 @Composable
 fun DetailPage(
-    id: Long,
-    vm: ListFragmentViewModel,
+    task: Task,
     tip:(msg: String)-> Unit,
     save:(task:Task)-> Unit,
     back:()-> Unit,
     modifier: Modifier){
-    val task = vm.getById(id)
     Column(modifier) {
         Text("任务名称: ")
         var Title by rememberSaveable{ mutableStateOf(task?.title?:"") }
@@ -153,7 +175,7 @@ fun DetailPage(
                         title = Title,
                         description = Description,
                         status = Status,
-                        tid = id,
+                        tid = task.tid,
                         priority = if(priority.isEmpty()) 0L else priority.toLong()
                     ))
                 },
