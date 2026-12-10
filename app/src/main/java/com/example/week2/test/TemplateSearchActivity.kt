@@ -34,13 +34,10 @@ class TemplateSearchActivity : AppCompatActivity() {
         super.onSaveInstanceState(outState)
     }
     fun toDetail(tid: Long){
-        val fragment: DetailFragment = if(tid == 0L){
-            DetailFragment()
-        }else{
-            DetailFragment.edit(tid)
-        }
+        val fragment: DetailFragment = DetailFragment.edit(tid, "search")
         supportFragmentManager.beginTransaction()
             .add(android.R.id.content,fragment)
+            .addToBackStack("search")
             .commit()
     }
     private fun importTemplate(task: Task){

@@ -43,13 +43,12 @@ internal class TemplateSearchViewModel(val repo: TemplateRepository = TemplateRe
             repo.save(task)
         }
     }
-    fun getByTid(tid: Long): Task{
-        return Task(
-            tid = TODO(),
-            title = TODO(),
-            description = TODO(),
-            status = TODO(),
-            priority = TODO()
-        )
+    fun getByTid(tid: Long?): Task?{
+        val state = _uiState.value
+        return if (state is TemplateSearchUiState.Success) {
+            state.templateList.find { it.tid == tid }
+        } else {
+            null
+        }
     }
 }

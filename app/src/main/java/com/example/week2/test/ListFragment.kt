@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -71,7 +70,7 @@ class ListFragment : Fragment() {
                         Button(
                             modifier = Modifier.weight(1f),
                             onClick = {
-                                toAdd()
+                                toDetail(0L)
                             }) { Text("新增") }
                         Button(
                             modifier = Modifier.weight(1f),
@@ -86,7 +85,7 @@ class ListFragment : Fragment() {
                 ListPage(
                     vm = vm,
                     toEdit = {
-                        toEdit(it)
+                        toDetail(it)
                     },
                     toDelete = {
                         toDelete(it)
@@ -96,16 +95,9 @@ class ListFragment : Fragment() {
             }
         }
     }
-    fun toEdit(tid: Long){
+    fun toDetail(tid: Long){
         parentFragmentManager.beginTransaction()
-            .add(android.R.id.content, DetailFragment.edit(tid))
-            .hide(parentFragmentManager.findFragmentByTag("ListFragment")?:return)
-            .addToBackStack("list")
-            .commit()
-    }
-    fun toAdd(){
-        parentFragmentManager.beginTransaction()
-            .add(android.R.id.content, DetailFragment())
+            .add(android.R.id.content, DetailFragment.edit(tid,"list"))
             .hide(parentFragmentManager.findFragmentByTag("ListFragment")?:return)
             .addToBackStack("list")
             .commit()

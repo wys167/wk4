@@ -60,7 +60,7 @@ class ListFragmentViewModel(app: Application) : AndroidViewModel(app) {
     }
 
 
-    fun getById(id: Long): Task?{
+    fun getById(id: Long?): Task?{
         return lsFm.value.find { it.tid==id }
     }
 }

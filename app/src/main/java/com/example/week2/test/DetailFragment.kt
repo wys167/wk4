@@ -25,15 +25,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ComposeView
 import androidx.fragment.app.activityViewModels
-import androidx.lifecycle.ViewModel
 
 class DetailFragment : Fragment() {
 
     private var tid : Long? = null
     val vmList: ListFragmentViewModel by activityViewModels ()
     internal val vmSearch: TemplateSearchViewModel by activityViewModels ()
-
-    var task: Task? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -51,6 +48,7 @@ class DetailFragment : Fragment() {
                 vmList.save(task)
             }
         }
+        parentFragmentManager.popBackStack()
     }
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -64,8 +62,7 @@ class DetailFragment : Fragment() {
                     DetailPage(
                         task = when (requireArguments().getString("vmName")) {
                             "search" ->
-                                vmSearch.save(tid)
-
+                                vmSearch.getByTid(tid)
                             else ->
                                 vmList.getById(tid)
                         },
@@ -74,7 +71,6 @@ class DetailFragment : Fragment() {
                         },
                         save = {
                             save(it)
-                            parentFragmentManager.popBackStack()
                         },
                         back = {
                             parentFragmentManager.popBackStack()
@@ -103,7 +99,7 @@ class DetailFragment : Fragment() {
 }
 @Composable
 fun DetailPage(
-    task: Task,
+    task: Task?,
     tip:(msg: String)-> Unit,
     save:(task:Task)-> Unit,
     back:()-> Unit,
@@ -175,7 +171,7 @@ fun DetailPage(
                         title = Title,
                         description = Description,
                         status = Status,
-                        tid = task.tid,
+                        tid = task?.tid?:0L,
                         priority = if(priority.isEmpty()) 0L else priority.toLong()
                     ))
                 },

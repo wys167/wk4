@@ -111,7 +111,7 @@ internal fun SuccessView(
                     importAction(item)
                 }) {Text("导入")}
                 Button({
-                    toDetail(item.tid)
+                    toDelete(item.tid)
                 }) {Text("删除")}
             }
         }
