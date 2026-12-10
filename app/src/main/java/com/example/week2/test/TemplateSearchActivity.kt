@@ -30,9 +30,6 @@ class TemplateSearchActivity : AppCompatActivity() {
         }
     }
 
-    override fun onSaveInstanceState(outState: Bundle) {
-        super.onSaveInstanceState(outState)
-    }
     fun toDetail(tid: Long){
         val fragment: DetailFragment = DetailFragment.edit(tid, "search")
         supportFragmentManager.beginTransaction()

@@ -33,14 +33,51 @@ internal class TemplateSearchViewModel(val repo: TemplateRepository = TemplateRe
             }
         }
     }
+    private val _message = MutableStateFlow<String?>(null)
+    val message = _message.asStateFlow()
+
+    fun clearMessage() {
+        _message.value = null
+    }
+
     fun delete(tid: Long){
         viewModelScope.launch {
-            repo.delete(tid)
+            when (val res = repo.delete(tid)) {
+                is NetworkResult.Success -> removeFromList(tid)
+                is NetworkResult.Failure -> _message.value = "删除失败：${res.error.toText()}"
+            }
         }
     }
     fun save(task: Task){
         viewModelScope.launch {
-            repo.save(task)
+            when (val res = repo.save(task)) {
+                is NetworkResult.Success -> upsertInList(res.data)
+                is NetworkResult.Failure -> _message.value = "保存失败：${res.error.toText()}"
+            }
+        }
+    }
+
+    private fun removeFromList(tid: Long) {
+        val state = _uiState.value
+        if (state is TemplateSearchUiState.Success) {
+            val newList = state.templateList.filterNot { it.tid == tid }
+            _uiState.value = if (newList.isEmpty()) TemplateSearchUiState.Empty
+            else TemplateSearchUiState.Success(newList)
+        }
+    }
+
+    private fun upsertInList(task: Task) {
+        when (val state = _uiState.value) {
+            is TemplateSearchUiState.Success -> {
+                val list = state.templateList
+                val idx = list.indexOfFirst { it.tid == task.tid }
+                val newList = if (idx >= 0) list.toMutableList().also { it[idx] = task }
+                else list + task
+                _uiState.value = TemplateSearchUiState.Success(newList)
+            }
+            is TemplateSearchUiState.Empty ->
+                _uiState.value = TemplateSearchUiState.Success(listOf(task))
+            else -> Unit
         }
     }
     fun getByTid(tid: Long?): Task?{
@@ -51,4 +88,11 @@ internal class TemplateSearchViewModel(val repo: TemplateRepository = TemplateRe
             null
         }
     }
+}
+
+private fun NetworkError.toText(): String = when (this) {
+    is NetworkError.Http -> "服务器错误(${code})"
+    NetworkError.Parse -> "数据解析错误"
+    NetworkError.Connect -> "网络连接失败"
+    else -> "未知错误"
 }

@@ -21,5 +21,5 @@ internal interface TemplateApi {
     suspend fun edit(@Path("tid") tid: Long,@Body task: Task): Response<Task>
 
     @DELETE("tasks/{tid}")
-    suspend fun delete(@Path("tid")tid: Long)
+    suspend fun delete(@Path("tid")tid: Long): Response<Unit>
 }

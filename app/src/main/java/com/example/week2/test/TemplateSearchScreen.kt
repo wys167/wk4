@@ -24,8 +24,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import android.widget.Toast
 
 @Composable
 internal fun TemplateSearch(
@@ -35,9 +37,17 @@ internal fun TemplateSearch(
     toDetail: (tid:Long) -> Unit
 ){
     val uiState by vm.uiState.collectAsStateWithLifecycle()
+    val message by vm.message.collectAsStateWithLifecycle()
+    val context = LocalContext.current
     LaunchedEffect(Unit) {
         if (!vm.has)
             vm.search("")
+    }
+    LaunchedEffect(message) {
+        message?.let {
+            Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+            vm.clearMessage()
+        }
     }
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -106,7 +116,7 @@ internal fun SuccessView(
             OutlinedCard(onClick = {
                 toDetail(item.tid)
             }) {
-                Text(item.toString())
+                Text("${item.title} - ${item.description}")
                 Button({
                     importAction(item)
                 }) {Text("导入")}
